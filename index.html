@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casebook: the missing sapphire</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1ea;--card:#fff;--ink:#203027;--mute:#56665b;--green:#2f5a43;--on:#fff;--line:#cdd5ca}
+@media (prefers-color-scheme:dark){:root{--bg:#121a16;--card:#1b261f;--ink:#e8eee8;--mute:#a9b8ad;--green:#9fd0b2;--on:#10201a;--line:#34453a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.25rem}
+h1{font:700 2rem/1.15 Georgia,serif;margin:.5rem 0}
+.gem{width:88px;height:88px;margin:1.5rem auto;background:conic-gradient(#172a78,#3d62d6,#0d1747,#2a48ad,#172a78);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+nav{display:flex;border-bottom:1px solid var(--line);margin:1rem 0}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;padding:.7rem}
+nav button[aria-selected=true]{color:var(--green);border-color:var(--green);font-weight:600}
+li{margin-bottom:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th,td{border:1px solid var(--line);text-align:center;padding:2px}
+td button{width:100%;height:44px;border:0;background:var(--card);color:var(--ink);font-size:1.2rem}
+.pick{display:block;width:100%;margin:.5rem 0;padding:.8rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.go{background:var(--green);color:var(--on);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<strong>casebook.</strong>
+<div class="gem" aria-hidden="true"></div>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<nav>
+<button data-tab="evidence">Evidence</button>
+<button data-tab="notes">Notebook</button>
+<button data-tab="solve">Solve</button>
+</nav>
+<section id="evidence"><ol id="clues"></ol></section>
+<section id="notes"><p>Tap a square to mark it ✕ (ruled out) or ✓ (confirmed).</p><table id="grid"></table></section>
+<section id="solve"><p>Who took the sapphire?</p><div id="picks"></div><p id="result" role="status"></p></section>
+</main>
+<script>
+// Add new cases to this list. One shows per day, then they repeat.
+const CASES=[{
+ id:1,
+ title:"The missing sapphire",
+ intro:"At 9 pm the sapphire vanished from the Gallery. Five guests were each in a different room. Whoever was in the Gallery took it.",
+ guests:["Ada","Bruno","Clara","Dev","Edith"],
+ rooms:["Gallery","Library","Study","Kitchen","Conservatory"],
+ clues:[
+  "Edith was surrounded by shelves or sitting at a desk: the Library or the Study.",
+  "Bruno was in the Library or the Kitchen.",
+  "Dev says he was in the Library or the Study, and the butler confirms it.",
+  "Clara had wet orchid soil on her cuffs. Orchids grow only in the Conservatory."
+ ],
+ answer:"Ada",
+ why:"Clara was in the Conservatory. Edith and Dev filled the Library and Study, so Bruno was in the Kitchen. That leaves Ada in the Gallery."
+}];
+const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+const c=CASES[day%CASES.length];
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text??"";return e};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const key="casebook-"+c.id;
+const state=load(key)||{marks:{},tries:0,solved:false};
+
+$("title").textContent=c.title;
+$("intro").textContent=c.intro;
+c.clues.forEach(t=>$("clues").append(el("li",t)));
+
+const head=el("tr");head.append(el("th"));
+c.guests.forEach(g=>head.append(el("th",g)));
+$("grid").append(head);
+c.rooms.forEach(r=>{
+ const row=el("tr");row.append(el("th",r==="Conservatory"?"Conserv.":r));
+ c.guests.forEach(g=>{
+  const k=g+r,b=el("button",state.marks[k]);
+  const label=()=>b.setAttribute("aria-label",`${g}, ${r}: ${state.marks[k]||"blank"}`);
+  label();
+  b.onclick=()=>{state.marks[k]={"":"✕","✕":"✓","✓":""}[state.marks[k]||""];b.textContent=state.marks[k];label();save(key,state)};
+  const td=el("td");td.append(b);row.append(td);
+ });
+ $("grid").append(row);
+});
+
+function showWin(){$("result").textContent=`Solved in ${state.tries} ${state.tries===1?"try":"tries"}. ${c.why}`}
+c.guests.forEach(g=>{
+ const b=el("button","Accuse "+g);b.className="pick";
+ b.onclick=()=>{
+  if(state.solved)return showWin();
+  state.tries++;
+  if(g===c.answer){state.solved=true;b.classList.add("go");showWin()}
+  else $("result").textContent=`${g} has an alibi. Check the evidence again.`;
+  save(key,state);
+ };
+ $("picks").append(b);
+});
+if(state.solved)showWin();
+
+const tabs=document.querySelectorAll("nav button");
+function show(name){tabs.forEach(t=>{const on=t.dataset.tab===name;t.setAttribute("aria-selected",on);$(t.dataset.tab).hidden=!on})}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.tab));
+show("evidence");
+</script>
+</body>
+</html>
