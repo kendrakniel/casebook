@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casebook: the missing sapphire</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#141414;--mute:#555;--accent:#b3261e;--on:#fff;--line:#c9c9c9}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif}
+:root{color-scheme:light;--bg:#f3f5ff;--card:#fff;--ink:#1c2150;--mute:#565c85;--accent:#4b47d6;--on:#fff;--line:#d5d8f0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
 main{max-width:30rem;margin:auto;padding:1.25rem}
 h1{font:400 2.3rem/1.1 Georgia,serif;text-align:center;margin:.5rem 0}
 .gem{display:block;width:100%;margin:.5rem 0}
@@ -31,6 +31,19 @@ figure{margin:1rem 0}figure img,figure svg{display:block;width:100%}figcaption{f
 #clues li{border-width:0 0 1px;border-radius:0;padding:.9rem 0;margin:0}
 .pick{border-color:var(--ink);border-radius:0}td button{font-family:inherit}
 dt{font-weight:700}dd{margin:0 0 .6rem;color:var(--mute);font-style:italic}
+header{background:var(--accent);color:var(--on);border:0;border-radius:0 0 22px 22px;margin:-1.25rem -1.25rem 0;padding:1rem 1.25rem;text-align:left}
+header strong{color:var(--on);font-size:1.8rem}header div{border:0}header span{color:var(--on)}
+#intro::first-letter{float:none;font-size:inherit;padding:0}
+#clues li{border:1px solid var(--line);border-radius:18px;padding:1rem;margin-bottom:.75rem}
+nav{border:0;gap:.5rem}nav button{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+nav button[aria-selected=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pick{border-color:var(--line);border-radius:14px}
+.plan{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.room{grid-column:span 2;position:relative;height:100px;border-radius:14px;overflow:hidden;background:#dfe2fb}
+.room:nth-child(n+4){grid-column:span 3}
+.room img{width:100%;height:100%;object-fit:cover}
+.room span{position:absolute;left:6px;bottom:6px;background:#fff;color:var(--ink);border-radius:8px;padding:0 .4rem;font-size:.8rem;font-weight:700}
+.room.scene{outline:3px solid #d6336c;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -45,7 +58,7 @@ dt{font-weight:700}dd{margin:0 0 .6rem;color:var(--mute);font-style:italic}
 <button data-tab="solve">Solve</button>
 </nav>
 <section id="evidence"><h2>The evidence</h2><ol id="clues"></ol>
-<figure><svg viewBox="0 0 360 200" role="img" aria-label="Floor plan: Library, Gallery and Study above a hall, Kitchen and Conservatory below. The Gallery is the crime scene."><defs><pattern id="h" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0V6" stroke="#b3261e"/></pattern></defs><g stroke="#141414" stroke-width="2" font-size="13" text-anchor="middle"><rect x="2" y="2" width="116" height="86" fill="none"/><text x="60.0" y="49.0" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#141414">Library</text><rect x="118" y="2" width="124" height="86" fill="url(#h)"/><text x="180.0" y="49.0" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#141414">Gallery</text><rect x="242" y="2" width="116" height="86" fill="none"/><text x="300.0" y="49.0" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#141414">Study</text><rect x="2" y="118" width="170" height="80" fill="none"/><text x="87.0" y="162.0" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#141414">Kitchen</text><rect x="188" y="118" width="170" height="80" fill="none"/><text x="273.0" y="162.0" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#141414">Conservatory</text></g><text x="180" y="108" font-size="11" text-anchor="middle">Main hall</text></svg><figcaption>Plan of the house. The shaded room is the scene of the theft.</figcaption></figure>
+<figure><div class="plan"><div class="room"><img src="library.jpg" alt="" onerror="this.remove()"><span>Library</span></div><div class="room scene"><img src="gallery.jpg" alt="" onerror="this.remove()"><span>Gallery</span></div><div class="room"><img src="study.jpg" alt="" onerror="this.remove()"><span>Study</span></div><div class="room"><img src="kitchen.jpg" alt="" onerror="this.remove()"><span>Kitchen</span></div><div class="room"><img src="conservatory.jpg" alt="" onerror="this.remove()"><span>Conservatory</span></div></div><figcaption>Rooms of Blackwood House. The Gallery, outlined, is the crime scene.</figcaption></figure>
 <h2>Persons of interest</h2><dl><dt>Ada Finch</dt><dd>Art dealer, here to value the collection.</dd><dt>Bruno Vale</dt><dd>Chef and old family friend.</dd><dt>Clara Moss</dt><dd>Botanist with a love of orchids.</dd><dt>Dev Okafor</dt><dd>Lawyer to the estate.</dd><dt>Edith Crane</dt><dd>Novelist working on a memoir.</dd></dl></section>
 <section id="notes"><p>Tap a square to mark it ✕ (ruled out) or ✓ (confirmed).</p><table id="grid"></table></section>
 <section id="solve"><p>Who took the sapphire?</p><div id="picks"></div><p id="result" role="status"></p></section>
