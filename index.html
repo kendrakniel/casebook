@@ -53,6 +53,12 @@ h1,h2,header strong{font-family:Georgia,serif}
 .room{background:#242a3b}.room span{background:#0c0f17;color:var(--ink)}
 .room.scene{outline-color:var(--accent)}
 #title{white-space:nowrap;font-size:min(7.6vw,2.2rem)}
+main{padding:.75rem}
+header{margin:-.75rem -.75rem 0;padding:.4rem .75rem;border-radius:0}header strong{font-size:1.25rem;line-height:1.3}header div{font-size:.75rem;padding:0}
+h1{margin:.4rem 0 0}h2{font-size:1.05rem;margin:.6rem 0 .3rem}p{margin:.25rem 0;font-size:.9rem;line-height:1.35}figure{margin:.4rem 0;border:0}figure img#board{max-width:min(100%,42vh);margin:auto}
+#clues{margin:0}#clues li{padding:.35rem .5rem;margin-bottom:.3rem;border-radius:10px;gap:.5rem;font-size:.85rem;line-height:1.3}#clues img{width:40px;height:40px;border-radius:8px}
+th,td{padding:1px}table{font-size:.72rem}td button{height:30px;font-size:1rem}
+#picks{display:flex;gap:.3rem}.pick{flex:1;margin:0;padding:.7rem 0;font-size:.85rem;border-radius:10px}
 </style>
 </head>
 <body>
@@ -65,8 +71,8 @@ h1,h2,header strong{font-family:Georgia,serif}
 </section>
 <section id="evidence"><h2>The Evidence</h2><ol id="clues"></ol>
 </section>
-<section id="notes"><h2>Your Notebook</h2><p>Tap a square to mark it ✕ (ruled out) or ✓ (confirmed).</p><table id="grid"></table></section>
-<section id="solve"><h2>Solve the Case</h2><p>Who took the sapphire?</p><div id="picks"></div><p id="result" role="status"></p></section>
+<section id="notes"><h2>Your Notebook</h2><p>Tap a square: ✕ for no, ✓ for yes.</p><table id="grid"></table></section>
+<section id="solve"><h2>Solve the Case</h2><p>Tap who took the sapphire.</p><div id="picks"></div><p id="result" role="status"></p></section>
 </main>
 <script>
 // Add new cases to this list. One shows per day, then they repeat.
@@ -77,14 +83,14 @@ const CASES=[{
  guests:["Ada","Bruno","Clara","Dev","Edith"],
  rooms:["Gallery","Library","Study","Kitchen","Conservatory"],
  clues:[
-  "Muddy footprints show that Clara was in the Conservatory.",
-  "Candle wax was on Ada's sleeve. Candles burned only in the Study and the Kitchen.",
-  "A note from Clara reads: \"I could whisper to Bruno through our shared door.\"",
-  "Clara raised her wine glass to Dev from the other side of the hall.",
-  "Bruno's map shows he was somewhere to the west (left) of Dev."
+  "Clara's shoes were muddy: she was in the Conservatory.",
+  "Ada and Dev chatted through a door between their two rooms.",
+  "Edith waved to Ada from the other side of the hall.",
+  "Bruno had candle wax on his sleeve. Only the Study and Kitchen had candles.",
+  "The Library was locked to Ada, so she was not in it."
  ],
- answer:"Dev",
- why:"Ada was in the Study, Bruno in the Kitchen, Clara in the Conservatory, Edith in the Library and Dev in the Gallery."
+ answer:"Ada",
+ why:"Clara had the Conservatory, so Ada and Dev shared a door upstairs. Edith, across the hall, was in the Kitchen, which put Bruno in the Study. Ada could not be in the Library, so she was in the Gallery."
 }];
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 const c=CASES[day%CASES.length];
@@ -92,7 +98,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text??"";return e};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const key="casebook-"+c.id+"-v4";
+const key="casebook-"+c.id+"-v7";
 const state=load(key)||{marks:{},tries:0,solved:false};
 
 $("title").textContent=c.title;
@@ -102,7 +108,7 @@ $("date").textContent=new Date().toLocaleDateString("en",{month:"long",day:"nume
 const img=$("photo").querySelector("img");img.onload=()=>$("photo").hidden=false;img.src="scene.jpg";
 $("intro").textContent=c.intro;
 // Clue pictures from Pexels. Swap in your own file names if you like.
-const PICS=[19355987,9120344,10834122,6058230,10075823]; // footprint, candle, letter, wine, map
+const PICS=[19355987,10834122,6058230,9120344,5485767]; // footprint, letter, wine, candle, key
 c.clues.forEach((t,i)=>{
  const li=el("li"),img=el("img");img.alt="";img.onerror=()=>img.remove();
  img.src=`https://images.pexels.com/photos/${PICS[i]}/pexels-photo-${PICS[i]}.jpeg?auto=compress&cs=tinysrgb&w=300`;
@@ -126,7 +132,7 @@ c.rooms.forEach(r=>{
 
 function showWin(){$("result").textContent=`Solved in ${state.tries} ${state.tries===1?"try":"tries"}. ${c.why}`}
 c.guests.forEach(g=>{
- const b=el("button","Accuse "+g);b.className="pick";
+ const b=el("button",g);b.className="pick";
  b.onclick=()=>{
   if(state.solved)return showWin();
   state.tries++;
