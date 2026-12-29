@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casebook: the missing sapphire</title>
+<title>Casebook: The Missing Sapphire</title>
 <style>
 :root{color-scheme:light;--bg:#f3f5ff;--card:#fff;--ink:#1c2150;--mute:#565c85;--accent:#4b47d6;--on:#fff;--line:#d5d8f0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
@@ -44,6 +44,14 @@ nav button[aria-selected=true]{background:var(--accent);color:var(--on);border-c
 .room img{width:100%;height:100%;object-fit:cover}
 .room span{position:absolute;left:6px;bottom:6px;background:#fff;color:var(--ink);border-radius:8px;padding:0 .4rem;font-size:.8rem;font-weight:700}
 .room.scene{outline:3px solid #d6336c;outline-offset:-3px}
+:root{color-scheme:dark;--bg:#0c0f17;--card:#171b27;--ink:#e6e1d6;--mute:#a7a5b0;--accent:#c9a45c;--on:#12101a;--line:#343a4d}
+body{background:radial-gradient(ellipse at 50% 0,#2a1f3d,var(--bg) 420px) var(--bg);min-height:100vh}
+header{background:#1d1630;border-bottom:2px solid var(--accent)}header strong,header span{color:var(--accent)}
+h1,h2,header strong{font-family:Georgia,serif}
+#clues li{display:flex;gap:.9rem;align-items:center}
+#clues img{width:76px;height:76px;flex:none;object-fit:cover;border-radius:12px;filter:sepia(.35) brightness(.85)}
+.room{background:#242a3b}.room span{background:#0c0f17;color:var(--ink)}
+.room.scene{outline-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -52,33 +60,30 @@ nav button[aria-selected=true]{background:var(--accent);color:var(--on);border-c
 <h1 id="title"></h1>
 <p id="intro" style="text-align:center;color:var(--mute)"></p>
 <figure id="photo" hidden><img alt="The scene of the crime"><figcaption>Blackwood House, the evening of the theft.</figcaption></figure>
-<nav>
-<button data-tab="evidence">Evidence</button>
-<button data-tab="notes">Notebook</button>
-<button data-tab="solve">Solve</button>
-</nav>
+<section><figure><div class="plan"><div class="room"><img src="library.jpg" alt="" onerror="this.remove()"><span>Library</span></div><div class="room scene"><img src="gallery.jpg" alt="" onerror="this.remove()"><span>Gallery</span></div><div class="room"><img src="study.jpg" alt="" onerror="this.remove()"><span>Study</span></div><div class="room"><img src="kitchen.jpg" alt="" onerror="this.remove()"><span>Kitchen</span></div><div class="room"><img src="conservatory.jpg" alt="" onerror="this.remove()"><span>Conservatory</span></div></div><figcaption>Rooms of Blackwood House. West is left. Doors join Library and Gallery, Gallery and Study, Kitchen and Conservatory. The Gallery, outlined, is the crime scene.</figcaption></figure>
+</section>
 <section id="evidence"><h2>The evidence</h2><ol id="clues"></ol>
-<figure><div class="plan"><div class="room"><img src="library.jpg" alt="" onerror="this.remove()"><span>Library</span></div><div class="room scene"><img src="gallery.jpg" alt="" onerror="this.remove()"><span>Gallery</span></div><div class="room"><img src="study.jpg" alt="" onerror="this.remove()"><span>Study</span></div><div class="room"><img src="kitchen.jpg" alt="" onerror="this.remove()"><span>Kitchen</span></div><div class="room"><img src="conservatory.jpg" alt="" onerror="this.remove()"><span>Conservatory</span></div></div><figcaption>Rooms of Blackwood House. The Gallery, outlined, is the crime scene.</figcaption></figure>
-<h2>Persons of interest</h2><dl><dt>Ada Finch</dt><dd>Art dealer, here to value the collection.</dd><dt>Bruno Vale</dt><dd>Chef and old family friend.</dd><dt>Clara Moss</dt><dd>Botanist with a love of orchids.</dd><dt>Dev Okafor</dt><dd>Lawyer to the estate.</dd><dt>Edith Crane</dt><dd>Novelist working on a memoir.</dd></dl></section>
-<section id="notes"><p>Tap a square to mark it ✕ (ruled out) or ✓ (confirmed).</p><table id="grid"></table></section>
-<section id="solve"><p>Who took the sapphire?</p><div id="picks"></div><p id="result" role="status"></p></section>
+</section>
+<section id="notes"><h2>Your notebook</h2><p>Tap a square to mark it ✕ (ruled out) or ✓ (confirmed).</p><table id="grid"></table></section>
+<section id="solve"><h2>Solve the case</h2><p>Who took the sapphire?</p><div id="picks"></div><p id="result" role="status"></p></section>
 </main>
 <script>
 // Add new cases to this list. One shows per day, then they repeat.
 const CASES=[{
  id:1,
- title:"The missing sapphire",
+ title:"The Missing Sapphire",
  intro:"At 9 pm the sapphire vanished from the Gallery. Five guests were each in a different room. Whoever was in the Gallery took it.",
  guests:["Ada","Bruno","Clara","Dev","Edith"],
  rooms:["Gallery","Library","Study","Kitchen","Conservatory"],
  clues:[
-  "Edith was surrounded by shelves or sitting at a desk: the Library or the Study.",
-  "Bruno was in the Library or the Kitchen.",
-  "Dev says he was in the Library or the Study, and the butler confirms it.",
-  "Clara had wet orchid soil on her cuffs. Orchids grow only in the Conservatory."
+  "Bruno and Edith were in rooms joined by a door.",
+  "Clara was somewhere to the west of Ada.",
+  "Clara and Dev were in rooms joined by a door.",
+  "Bruno was somewhere to the east of Edith.",
+  "Dev was not anywhere to the west of Bruno."
  ],
- answer:"Ada",
- why:"Clara was in the Conservatory. Edith and Dev filled the Library and Study, so Bruno was in the Kitchen. That leaves Ada in the Gallery."
+ answer:"Bruno",
+ why:"Edith was in the Library, Bruno in the Gallery, Ada in the Study, Clara in the Kitchen and Dev in the Conservatory."
 }];
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 const c=CASES[day%CASES.length];
@@ -86,7 +91,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text??"";return e};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const key="casebook-"+c.id;
+const key="casebook-"+c.id+"-v2";
 const state=load(key)||{marks:{},tries:0,solved:false};
 
 $("title").textContent=c.title;
@@ -95,7 +100,13 @@ $("date").textContent=new Date().toLocaleDateString("en",{month:"long",day:"nume
 // Upload a picture named scene.jpg next to index.html and it appears.
 const img=$("photo").querySelector("img");img.onload=()=>$("photo").hidden=false;img.src="scene.jpg";
 $("intro").textContent=c.intro;
-c.clues.forEach(t=>$("clues").append(el("li",t)));
+// Clue pictures from Pexels. Swap in your own file names if you like.
+const PICS=[5485767,16923176,29784568,13553847,13600874];
+c.clues.forEach((t,i)=>{
+ const li=el("li"),img=el("img");img.alt="";img.onerror=()=>img.remove();
+ img.src=`https://images.pexels.com/photos/${PICS[i]}/pexels-photo-${PICS[i]}.jpeg?auto=compress&cs=tinysrgb&w=300`;
+ li.append(img,el("span",t));$("clues").append(li);
+});
 
 const head=el("tr");head.append(el("th"));
 c.guests.forEach(g=>head.append(el("th",g)));
@@ -126,10 +137,6 @@ c.guests.forEach(g=>{
 });
 if(state.solved)showWin();
 
-const tabs=document.querySelectorAll("nav button");
-function show(name){tabs.forEach(t=>{const on=t.dataset.tab===name;t.setAttribute("aria-selected",on);$(t.dataset.tab).hidden=!on})}
-tabs.forEach(t=>t.onclick=()=>show(t.dataset.tab));
-show("evidence");
 </script>
 </body>
 </html>
